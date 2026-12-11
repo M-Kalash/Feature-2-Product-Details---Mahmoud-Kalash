@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Details</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --bg-page: #F3F4F6;
+    --bg-card: #FFFFFF;
+    --header-slate: #131921;
+    --amber-primary: #FF9900;
+    --amber-hover: #E68A00;
+    --teal-accent: #0F766E;
+    --ink-dark: #111827;
+    --ink-muted: #6B7280;
+    --border-gray: #E5E7EB;
+    --success-green: #15803D;
+    --success-bg: #DCFCE7;
+    --error-red: #DC2626;
+    --error-red-bg: #FEE2E2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg-page);
+    color: var(--ink-dark);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .app-shell {
+    width: 100%;
+    max-width: 440px;
+    min-height: 100vh;
+    background-color: var(--bg-page);
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 72px;
+  }
+
+  /* Header */
+  .top-header {
+    background-color: var(--header-slate);
+    color: #FFFFFF;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .icon-btn {
+    width: 34px; height: 34px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .icon-btn:hover { background: rgba(255, 255, 255, 0.18); }
+  .header-title { font-size: 20px; line-height: 28px; font-weight: 700; }
+
+  .toast-banner {
+    margin: 10px 16px 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background-color: var(--header-slate);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  /* Main Content */
+  .details-main { padding: 12px 16px 24px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+
+  .card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-gray);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  /* Product Image Gallery */
+  .image-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .deal-badge {
+    position: absolute;
+    top: 12px; left: 12px;
+    background-color: var(--teal-accent);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+  .main-img-box {
+    width: 100%;
+    height: 210px;
+    background-color: var(--bg-page);
+    border: 1px solid var(--border-gray);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .main-img-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.2s ease;
+  }
+  .main-img-box img:hover { transform: scale(1.03); }
+  .thumb-row { display: flex; gap: 8px; margin-top: 10px; }
+  .thumb-btn {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-gray);
+    background: #FFFFFF;
+    color: var(--ink-muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .thumb-btn:hover, .thumb-btn.active {
+    border-color: var(--amber-primary);
+    background-color: #FFFBEB;
+    color: var(--ink-dark);
+  }
+
+  /* Product Title, Price, Stock & Rating */
+  .product-title { font-size: 18px; line-height: 24px; font-weight: 700; margin-bottom: 8px; }
+  .price-stock-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .product-price { font-size: 20px; line-height: 28px; font-weight: 700; }
+  .old-price { font-size: 13px; color: var(--ink-muted); text-decoration: line-through; margin-left: 6px; }
+
+  .badge {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+  .badge-in-stock { background-color: var(--success-bg); color: var(--success-green); }
+  .badge-out-stock { background-color: var(--error-red-bg); color: var(--error-red); }
+
+  /* Live Currency API Box */
+  .currency-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--bg-page);
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .currency-bar select {
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border-gray);
+    background: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .api-status { color: var(--teal-accent); font-weight: 500; }
+
+  .rating-row { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+  .stars { color: var(--amber-primary); }
+  .review-count { color: var(--ink-muted); font-weight: 400; }
+
+  .stock-toggle {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border-gray);
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  .stock-toggle label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+
+  /* Description & Reviews */
+  .section-heading { font-size: 16px; line-height: 22px; font-weight: 700; margin-bottom: 6px; }
+  .body-text { font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+
+  /* Buttons */
+  .actions-group { display: flex; flex-direction: column; gap: 8px; }
+  .btn-amber {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 14px 16px;
+    background-color: var(--amber-primary);
+    color: var(--ink-dark);
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .btn-amber:hover:not(:disabled) { background-color: var(--amber-hover); }
+  .btn-amber:disabled {
+    background-color: var(--border-gray);
+    color: #9CA3AF;
+    cursor: not-allowed;
+  }
+  .btn-outline {
+    width: 100%;
+    background-color: #FFFFFF;
+    color: var(--ink-dark);
+    border: 1px solid var(--border-gray);
+    border-radius: 8px;
+    padding: 11px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-outline:hover { background-color: var(--bg-page); }
+
+  .unavailable-notice {
+    background-color: var(--error-red-bg);
+    color: var(--error-red);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  /* Reviews List & Form */
+  .reviews-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .review-item { padding-top: 10px; border-top: 1px solid var(--border-gray); }
+  .review-item:first-child { padding-top: 0; border-top: none; }
+  .review-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .review-form {
+    border-top: 1px solid var(--border-gray);
+    padding-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .form-row { display: flex; gap: 8px; }
+  .review-form input, .review-form select, .review-form textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border-gray);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+  }
+  .btn-slate {
+    background-color: var(--header-slate);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-slate:hover { opacity: 0.92; }
+
+  /* Bottom navigation */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    max-width: 440px;
+    height: 64px;
+    background-color: #FFFFFF;
+    border-top: 1px solid var(--border-gray);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-decoration: none;
+    color: var(--ink-muted);
+    font-size: 12px;
+    gap: 2px;
+  }
+  .nav-item:hover { color: var(--ink-dark); }
+  .nav-item.active { color: var(--header-slate); font-weight: 700; }
+  .nav-icon { position: relative; font-size: 18px; }
+  .cart-badge {
+    position: absolute;
+    top: -6px; right: -10px;
+    background-color: var(--amber-primary);
+    color: var(--ink-dark);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 999px;
+  }
+
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- Header -->
+  <header class="top-header">
+    <div class="header-left">
+      <button type="button" class="icon-btn" id="backBtn" aria-label="Go back">←</button>
+      <h1 class="header-title">Product Details</h1>
+    </div>
+    <button type="button" class="icon-btn" id="headerWishlistBtn" aria-label="Save to Wishlist">♡</button>
+  </header>
+
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite" hidden></div>
+
+  <main class="details-main">
+
+    <!-- Product Image Card -->
+    <section class="card image-card">
+      <span class="deal-badge">20% OFF</span>
+      <div class="main-img-box">
+        <img id="mainProductImg" src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80" alt="Sony WH-1000XM5 Headphones">
+      </div>
+      <div class="thumb-row" id="thumbRow">
+        <button type="button" class="thumb-btn active" data-img="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80">Angle 1</button>
+        <button type="button" class="thumb-btn" data-img="https://images.unsplash.com/photo-1583394838336-acd977736f90?w=600&q=80">Angle 2</button>
+        <button type="button" class="thumb-btn" data-img="https://images.unsplash.com/photo-1484704849700-f032a568e944?w=600&q=80">Angle 3</button>
+      </div>
+    </section>
+
+    <!-- Product Title, Price, Currency API, Availability & Rating -->
+    <section class="card">
+      <h2 class="product-title" id="productTitle">Sony WH-1000XM5 Wireless Headphones</h2>
+      <div class="price-stock-row">
+        <div>
+          <span class="product-price" id="productPrice">$279.99</span>
+          <span class="old-price">$349.99</span>
+        </div>
+        <span class="badge badge-in-stock" id="stockBadge">● In Stock</span>
+      </div>
+
+      <!-- Live Public API: Currency Exchange Rate -->
+      <div class="currency-bar">
+        <label for="currencySelect">Currency:</label>
+        <select id="currencySelect">
+          <option value="USD" selected>USD ($)</option>
+          <option value="EGP">EGP (Live)</option>
+          <option value="EUR">EUR (€ Live)</option>
+        </select>
+        <span class="api-status" id="apiStatus">Live rate ready</span>
+      </div>
+
+      <div class="rating-row">
+        <span class="stars">★★★★★</span>
+        <span id="ratingAvg">4.5</span>
+        <span class="review-count" id="reviewCount">(2 reviews)</span>
+      </div>
+
+      <!-- Toggle to test Out-of-Stock / Unavailable Acceptance Criteria -->
+      <div class="stock-toggle">
+        <label>
+          <input type="checkbox" id="outOfStockToggle">
+          Simulate Out of Stock / Unavailable State
+        </label>
+      </div>
+    </section>
+
+    <!-- Description -->
+    <section class="card">
+      <h3 class="section-heading">Description</h3>
+      <p class="body-text" id="productDescription">
+        Industry-leading noise cancellation with dual processors, 30-hour battery life, crystal-clear hands-free calling, and lightweight memory-foam comfort.
+      </p>
+    </section>
+
+    <!-- Actions -->
+    <section class="actions-group">
+      <div class="unavailable-notice" id="unavailableNotice" hidden>
+        This item is currently unavailable and cannot be ordered.
+      </div>
+      <button type="button" class="btn-amber" id="addToCartBtn">Add to Cart</button>
+      <button type="button" class="btn-outline" id="saveWishlistBtn">♡ Save to Wishlist</button>
+    </section>
+
+    <!-- Customer Reviews -->
+    <section class="card">
+      <h3 class="section-heading">Customer Reviews</h3>
+      <div class="reviews-list" id="reviewsList"></div>
+
+      <form class="review-form" id="reviewForm">
+        <strong style="font-size:13px;">Write a Review</strong>
+        <div class="form-row">
+          <input type="text" id="reviewerName" placeholder="Your name" required>
+          <select id="reviewerRating">
+            <option value="5">★★★★★ (5)</option>
+            <option value="4">★★★★☆ (4)</option>
+            <option value="3">★★★☆☆ (3)</option>
+            <option value="2">★★☆☆☆ (2)</option>
+            <option value="1">★☆☆☆☆ (1)</option>
+          </select>
+        </div>
+        <textarea id="reviewerComment" rows="2" placeholder="Share your thoughts..." required></textarea>
+        <button type="submit" class="btn-slate">Submit Review</button>
+      </form>
+    </section>
+
+  </main>
+
+  <!-- Bottom navigation -->
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <a href="index.html" class="nav-item active" data-tab="home">
+      <span class="nav-icon">⌂</span><span class="nav-label">Home</span>
+    </a>
+    <a href="user.html" class="nav-item" data-tab="user">
+      <span class="nav-icon">☺</span><span class="nav-label">User</span>
+    </a>
+    <a href="cart.html" class="nav-item" data-tab="cart">
+      <span class="nav-icon">🛒<span class="cart-badge" id="cartBadge" hidden>0</span></span><span class="nav-label">Cart</span>
+    </a>
+    <a href="info.html" class="nav-item" data-tab="info">
+      <span class="nav-icon">ⓘ</span><span class="nav-label">Info</span>
+    </a>
+  </nav>
+</div>
+
+<script>
+  const CART_KEY = "ica_cart_items_v1";
+  const WISHLIST_KEY = "ica_wishlist_items_v1";
+  const MAX_QTY = 10;
+
+  const PRODUCT = {
+    id: "p-sony-xm5",
+    title: "Sony WH-1000XM5 Wireless Headphones",
+    price: 279.99,
+    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80",
+    inStock: true
+  };
+
+  const reviews = [
+    { name: "Sarah M.", rating: 5, comment: "Amazing sound quality and blocks out all noise while studying." },
+    { name: "Omar K.", rating: 4, comment: "Super comfortable ear pads and battery lasts all week." }
+  ];
+
+  let toastTimeout = null;
+  let exchangeRates = { USD: 1, EGP: 50.0, EUR: 0.92 };
+
+  function showToast(message) {
+    const banner = document.getElementById("toastBanner");
+    banner.textContent = message;
+    banner.hidden = false;
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => { banner.hidden = true; }, 2600);
+  }
+
+  function updateCartBadge() {
+    let items = [];
+    try {
+      items = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+    } catch (e) { items = []; }
+    if (!Array.isArray(items)) items = [];
+
+    const totalQty = items.reduce((sum, i) => sum + (parseInt(i.qty, 10) || 1), 0);
+    const badge = document.getElementById("cartBadge");
+    badge.textContent = totalQty;
+    badge.hidden = totalQty === 0;
+  }
+
+  function addToCart() {
+    if (!PRODUCT.inStock) return;
+    let items = [];
+    try {
+      const raw = localStorage.getItem(CART_KEY);
+      items = raw ? JSON.parse(raw) : [];
+    } catch (e) { items = []; }
+    if (!Array.isArray(items)) items = [];
+
+    if (items.length === 1 && items[0].id === "c-init") items = [];
+
+    const existing = items.find(i => i.id === PRODUCT.id);
+    if (existing) {
+      existing.qty = Math.min(MAX_QTY, (parseInt(existing.qty, 10) || 1) + 1);
+    } else {
+      items.push({
+        id: PRODUCT.id,
+        title: PRODUCT.title,
+        price: PRODUCT.price,
+        qty: 1,
+        image: PRODUCT.image
+      });
+    }
+
+    localStorage.setItem(CART_KEY, JSON.stringify(items));
+    updateCartBadge();
+    showToast('Added "' + PRODUCT.title + '" to Cart');
+  }
+
+  function updateWishlistUI(isSaved) {
+    const headerBtn = document.getElementById("headerWishlistBtn");
+    const mainBtn = document.getElementById("saveWishlistBtn");
+    if (isSaved) {
+      headerBtn.textContent = "♥";
+      headerBtn.style.color = "#FF9900";
+      mainBtn.textContent = "♥ Saved in Wishlist (Tap to Remove)";
+    } else {
+      headerBtn.textContent = "♡";
+      headerBtn.style.color = "#FFFFFF";
+      mainBtn.textContent = "♡ Save to Wishlist";
+    }
+  }
+
+  function toggleWishlist() {
+    let list = [];
+    try {
+      list = JSON.parse(localStorage.getItem(WISHLIST_KEY)) || [];
+    } catch (e) { list = []; }
+    if (!Array.isArray(list)) list = [];
+
+    const existingIndex = list.findIndex(i => i.id === PRODUCT.id);
+
+    if (existingIndex !== -1) {
+      list.splice(existingIndex, 1);
+      localStorage.setItem(WISHLIST_KEY, JSON.stringify(list));
+      updateWishlistUI(false);
+      showToast("Removed from Wishlist");
+    } else {
+      list.push({
+        id: PRODUCT.id,
+        title: PRODUCT.title,
+        price: PRODUCT.price,
+        image: PRODUCT.image
+      });
+      localStorage.setItem(WISHLIST_KEY, JSON.stringify(list));
+      updateWishlistUI(true);
+      showToast("Saved to Wishlist");
+    }
+  }
+
+  function setAvailability(isAvailable) {
+    PRODUCT.inStock = isAvailable;
+    const badge = document.getElementById("stockBadge");
+    const notice = document.getElementById("unavailableNotice");
+    const addBtn = document.getElementById("addToCartBtn");
+
+    if (isAvailable) {
+      badge.textContent = "● In Stock";
+      badge.className = "badge badge-in-stock";
+      notice.hidden = true;
+      addBtn.disabled = false;
+      addBtn.textContent = "Add to Cart";
+    } else {
+      badge.textContent = "● Out of Stock";
+      badge.className = "badge badge-out-stock";
+      notice.hidden = false;
+      addBtn.disabled = true;
+      addBtn.textContent = "Add to Cart (Unavailable)";
+    }
+  }
+
+  function renderReviews() {
+    const list = document.getElementById("reviewsList");
+    list.innerHTML = "";
+    let totalStars = 0;
+
+    reviews.forEach(rev => {
+      totalStars += rev.rating;
+      const item = document.createElement("div");
+      item.className = "review-item";
+
+      const header = document.createElement("div");
+      header.className = "review-header";
+
+      const author = document.createElement("span");
+      author.textContent = rev.name;
+
+      const stars = document.createElement("span");
+      stars.className = "stars";
+      stars.textContent = "★".repeat(rev.rating) + "☆".repeat(5 - rev.rating);
+
+      const comment = document.createElement("p");
+      comment.className = "body-text";
+      comment.textContent = rev.comment;
+
+      header.append(author, stars);
+      item.append(header, comment);
+      list.appendChild(item);
+    });
+
+    document.getElementById("ratingAvg").textContent = (totalStars / reviews.length).toFixed(1);
+    document.getElementById("reviewCount").textContent =
+      "(" + reviews.length + (reviews.length === 1 ? " review)" : " reviews)");
+  }
+
+  async function fetchLiveRates() {
+    const statusEl = document.getElementById("apiStatus");
+    try {
+      statusEl.textContent = "Fetching live rates...";
+      const res = await fetch("https://open.er-api.com/v6/latest/USD");
+      const data = await res.json();
+      if (data && data.rates) {
+        exchangeRates = data.rates;
+        statusEl.textContent = "Live rate updated";
+      }
+    } catch (e) {
+      statusEl.textContent = "Using fallback rate";
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    updateCartBadge();
+    renderReviews();
+    fetchLiveRates();
+
+    let savedList = [];
+    try {
+      savedList = JSON.parse(localStorage.getItem(WISHLIST_KEY)) || [];
+    } catch (e) { savedList = []; }
+    updateWishlistUI(Array.isArray(savedList) && savedList.some(i => i.id === PRODUCT.id));
+
+    document.getElementById("thumbRow").addEventListener("click", (e) => {
+      const btn = e.target.closest(".thumb-btn");
+      if (!btn) return;
+      document.querySelectorAll(".thumb-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("mainProductImg").src = btn.dataset.img;
+    });
+
+    document.getElementById("outOfStockToggle").addEventListener("change", (e) => {
+      setAvailability(!e.target.checked);
+    });
+
+    document.getElementById("addToCartBtn").addEventListener("click", addToCart);
+    document.getElementById("saveWishlistBtn").addEventListener("click", toggleWishlist);
+    document.getElementById("headerWishlistBtn").addEventListener("click", toggleWishlist);
+
+    document.getElementById("currencySelect").addEventListener("change", (e) => {
+      const cur = e.target.value;
+      const rate = exchangeRates[cur] || 1;
+      const symbols = { USD: "$", EGP: "EGP ", EUR: "€" };
+      document.getElementById("productPrice").textContent =
+        symbols[cur] + (PRODUCT.price * rate).toFixed(2);
+    });
+
+    document.getElementById("reviewForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("reviewerName").value.trim();
+      const rating = parseInt(document.getElementById("reviewerRating").value, 10);
+      const comment = document.getElementById("reviewerComment").value.trim();
+      if (!name || !comment) return;
+      reviews.unshift({ name, rating, comment });
+      renderReviews();
+      e.target.reset();
+      showToast("Review submitted");
+    });
+
+    document.getElementById("backBtn").addEventListener("click", () => {
+      if (window.history.length > 1) window.history.back();
+      else window.location.href = "index.html";
+    });
+  });
+</script>
+</body>
+</html>
